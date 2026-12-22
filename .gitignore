@@ -13,6 +13,11 @@ node_modules/
 .next/
 out/
 
+# .NET
+**/bin/
+**/obj/
+backend/Storage/
+
 # OS
 .DS_Store
 Thumbs.db

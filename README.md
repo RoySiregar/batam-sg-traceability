@@ -15,7 +15,7 @@ batam-sg-traceability/
 
 ## Phase status
 - [x] **Phase 1** — monorepo scaffold, contract, Foundry tests, deploy script
-- [ ] Phase 2 — backend API, EF Core, hashing/Merkle, outbox worker
+- [x] **Phase 2** — backend API, EF Core, canonical SHA-256/Merkle, outbox worker (Fake + Nethereum; verified on Anvil)
 - [ ] Phase 3 — frontend dashboard, EIP-712 approvals, public verifier
 - [ ] Phase 4 — README, ADRs, `.env.example`, trust assumptions
 
@@ -31,6 +31,23 @@ forge test -vvv
 
 See [`contracts/README.md`](contracts/README.md) for roles, EIP-712 payload, deploy commands,
 and current trust assumptions.
+
+## Phase 2 quickstart (backend)
+
+Requirements: .NET 8, PostgreSQL, EF CLI.
+
+```bash
+cd backend
+dotnet restore
+dotnet ef database update
+dotnet run
+# Swagger: http://localhost:5080/swagger
+```
+
+Development uses `Blockchain:Mode=Fake` (no RPC needed). For Base Sepolia set env:
+`Blockchain__Mode=Nethereum`, `Blockchain__RpcUrl`, `Blockchain__ChainId=84532`,
+`Blockchain__ContractAddress`, `Blockchain__ExecutorPrivateKey`, and role addresses.
+Never commit the executor private key.
 
 ## Core principle
 - **Off-chain:** raw documents, images, metadata, audit logs, outbox events (PostgreSQL + storage)
