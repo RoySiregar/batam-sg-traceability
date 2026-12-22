@@ -197,7 +197,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidTransition.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.InvalidTransition.selector,
+                BatchRegistry.BatchStatus.Created,
+                BatchRegistry.BatchStatus.Delivered
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -223,7 +229,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.UnauthorizedSigner.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.UnauthorizedSigner.selector,
+                relayer,
+                registry.QC_ROLE()
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -250,7 +262,12 @@ contract BatchRegistryTest is Test {
             expiredDeadline
         );
 
-        vm.expectRevert(BatchRegistry.SignatureExpired.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.SignatureExpired.selector,
+                expiredDeadline
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -286,7 +303,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidNonce.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.InvalidNonce.selector,
+                nonce,
+                registry.nonces(qc)
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -301,7 +324,8 @@ contract BatchRegistryTest is Test {
     function test_RevertWhen_NonceMismatch() public {
         _recordNext(SUPPLIER_PK, BatchRegistry.BatchStatus.Created);
 
-        uint256 nonce = registry.nonces(qc) + 1;
+        uint256 expectedNonce = registry.nonces(qc);
+        uint256 nonce = expectedNonce + 1;
         bytes memory signature = _sign(
             QC_PK,
             BATCH_ID,
@@ -312,7 +336,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidNonce.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.InvalidNonce.selector,
+                nonce,
+                expectedNonce
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -336,7 +366,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidTransition.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.InvalidTransition.selector,
+                BatchRegistry.BatchStatus.Created,
+                BatchRegistry.BatchStatus.QCPassed
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -410,7 +446,13 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidTransition.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                BatchRegistry.InvalidTransition.selector,
+                BatchRegistry.BatchStatus.Created,
+                BatchRegistry.BatchStatus.Created
+            )
+        );
         _record(
             signature,
             BATCH_ID,
@@ -435,7 +477,9 @@ contract BatchRegistryTest is Test {
             deadline
         );
 
-        vm.expectRevert(BatchRegistry.InvalidStatus.selector);
+        vm.expectRevert(
+            abi.encodeWithSelector(BatchRegistry.InvalidStatus.selector, invalidStatus)
+        );
         _record(
             signature,
             BATCH_ID,
