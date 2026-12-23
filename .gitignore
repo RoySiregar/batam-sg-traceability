@@ -21,3 +21,6 @@ backend/Storage/
 # OS
 .DS_Store
 Thumbs.db
+
+# TS build info
+*.tsbuildinfo
